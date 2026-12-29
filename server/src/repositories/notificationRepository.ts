@@ -8,14 +8,14 @@ async function create(user_id: string, type: string, payload: object) {
   // return Notification.create({ user_id, type, payload });
   // the use of uuid here is that using ORM function directly internally creates a new uuid but using RAW SQL QUERY we need to create a new uuid and pass it to the query.
   const id = uuidv4();
-  const notification = await sequelize.query(
+  await sequelize.query(
     "INSERT INTO notifications (id,user_id,type,payload,created_at,updated_at) VALUES (:id,:user_id,:type,:payload,NOW(),NOW())",
     {
       replacements: { id, user_id, type, payload:JSON.stringify(payload)},
       type: QueryTypes.INSERT,
     }
   );
-  return notification;
+  return { id, user_id, type, payload, created_at: new Date(), updated_at: new Date(), read_at: null as unknown as Date | null };
 }
 
 async function findByUser( user_id: string,page: number,limit: number,unreadOnly: boolean = false) {
